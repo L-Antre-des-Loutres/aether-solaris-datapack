@@ -2,3 +2,4 @@ build/
 tools/.server/
 tools/.dev_worlds
 __pycache__/
+docs/superpowers
