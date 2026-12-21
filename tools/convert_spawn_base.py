@@ -21,9 +21,9 @@ Réglages : tools/spawn_base.json
                 au-dessus. Sinon le repère est écarté et le suivant est essayé.
 
 Fichiers régénérés (ne pas éditer à la main) :
-  data/rlm_spawn/structure/lot.nbt
-  data/rlm_spawn/structure/base/*.nbt
-  data/rlm_spawn/function/generated/*.mcfunction
+  data/aether_solaris/structure/lot.nbt
+  data/aether_solaris/structure/base/*.nbt
+  data/aether_solaris/function/generated/*.mcfunction
 """
 import json
 import shutil
@@ -280,9 +280,9 @@ def convert(config: dict, out_root: Path) -> None:
                 pieces.append(("p_%d_%d_%d" % (ix, iy, iz), (ox, oy, oz),
                                _piece(build, (ox, oy, oz), (lx, ly, lz), skip)))
 
-    structure = out_root / "data/rlm_spawn/structure"
+    structure = out_root / "data/aether_solaris/structure"
     base_dir = structure / "base"
-    gen = out_root / "data/rlm_spawn/function/generated"
+    gen = out_root / "data/aether_solaris/function/generated"
     for d in (base_dir, gen):
         if d.exists():
             shutil.rmtree(d)
@@ -294,7 +294,7 @@ def convert(config: dict, out_root: Path) -> None:
         "DataVersion": Int(DATA_VERSION), "size": _int_list((sx, sy - g, sz)),
         "palette": [], "blocks": [],
         "entities": [{"pos": [Double(0.5), Double(0.0), Double(0.5)], "blockPos": _int_list((0, 0, 0)),
-                      "nbt": {"id": "minecraft:marker", "Tags": ["rlm_spawn.anchor"],
+                      "nbt": {"id": "minecraft:marker", "Tags": ["aether_solaris.anchor"],
                               "Rotation": [Float(0.0), Float(0.0)]}}]})
 
     def write(name, lines):
@@ -325,7 +325,7 @@ def convert(config: dict, out_root: Path) -> None:
                                                 for p in points] + ["return 1"])
         ok = [header]
         for x, z in points:
-            ok.append("execute unless biome ~%d ~ ~%d #rlm_spawn:has_structure/spawn_lot run return fail" % (x, z))
+            ok.append("execute unless biome ~%d ~ ~%d #aether_solaris:has_structure/spawn_lot run return fail" % (x, z))
             if surface:
                 ok.append("execute unless block ~%d ~ ~%d %s run return fail" % (x, z, surface))
                 ok.append("execute unless block ~%d ~1 ~%d minecraft:air run return fail" % (x, z))
@@ -334,18 +334,18 @@ def convert(config: dict, out_root: Path) -> None:
     samples = _verify_samples(build, skip)
     spx, spy, spz = config["spawn"]
     for rot in ROTATIONS:
-        lines = [header, 'data modify storage rlm_spawn:data lot.rotation set value "%s"' % rot]
+        lines = [header, 'data modify storage aether_solaris:data lot.rotation set value "%s"' % rot]
         # Fondations d'abord : la pose du build réécrit ensuite ses propres pièces enterrées.
         lines += _foundation_lines(build, rot, depth, g)
         for name, (ox, oy, oz), _ in pieces:
             rx, rz = rotate_offset(ox, oz, rot)
-            lines.append("place template rlm_spawn:base/%s ~%d ~%d ~%d %s" % (name, rx, oy - g, rz, COMMAND_ROTATION[rot]))
+            lines.append("place template aether_solaris:base/%s ~%d ~%d ~%d %s" % (name, rx, oy - g, rz, COMMAND_ROTATION[rot]))
         rx, rz = rotate_offset(spx, spz, rot)
-        lines.append("data modify storage rlm_spawn:data spawn.yaw set value %s" % _yaw(config["spawn_yaw"], rot))
-        lines.append("execute positioned ~%d ~%d ~%d run function rlm_spawn:step/set_spawn "
-                     "with storage rlm_spawn:data spawn" % (rx, spy - g, rz))
-        lines.append("execute store result score #verified rlm_spawn run function "
-                     "rlm_spawn:generated/verify_%s" % rot)
+        lines.append("data modify storage aether_solaris:data spawn.yaw set value %s" % _yaw(config["spawn_yaw"], rot))
+        lines.append("execute positioned ~%d ~%d ~%d run function aether_solaris:step/set_spawn "
+                     "with storage aether_solaris:data spawn" % (rx, spy - g, rz))
+        lines.append("execute store result score #verified aether_solaris run function "
+                     "aether_solaris:generated/verify_%s" % rot)
         write("place_" + rot, lines)
 
         verify = [header]
@@ -368,7 +368,7 @@ def main() -> int:
     except ValueError as e:
         print("Erreur : %s" % e, file=sys.stderr)
         return 1
-    print("Build converti : data/rlm_spawn/structure/ et data/rlm_spawn/function/generated/")
+    print("Build converti : data/aether_solaris/structure/ et data/aether_solaris/function/generated/")
     return 0
 
 

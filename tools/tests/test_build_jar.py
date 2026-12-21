@@ -29,7 +29,7 @@ class BuildTest(unittest.TestCase):
     def test_jar_contains_only_pack_files(self):
         jar = build_jar(REPO_ROOT, self.tmp)
         names = set(contents(jar))
-        self.assertEqual(jar.name, f"royaume-loutre-mer-datapack-{VERSION}.jar")
+        self.assertEqual(jar.name, f"aether-solaris-{VERSION}.jar")
         self.assertIn("fabric.mod.json", names)
         self.assertIn("pack.mcmeta", names)
         self.assertIn("data/cobblemon/starters/rlm.json", names)
@@ -38,14 +38,14 @@ class BuildTest(unittest.TestCase):
 
     def test_zip_is_the_jar_without_the_mod_manifest(self):
         pack = build_zip(REPO_ROOT, self.tmp)
-        self.assertEqual(pack.name, f"royaume-loutre-mer-datapack-{VERSION}.zip")
+        self.assertEqual(pack.name, f"aether-solaris-{VERSION}.zip")
         expected = contents(build_jar(REPO_ROOT, self.tmp))
         del expected["fabric.mod.json"]
         self.assertEqual(contents(pack), expected)
 
     def test_release_version_replaces_the_one_of_the_manifest(self):
         jar = build_jar(REPO_ROOT, self.tmp, "9.8.7-beta.1")
-        self.assertEqual(jar.name, "royaume-loutre-mer-datapack-9.8.7-beta.1.jar")
+        self.assertEqual(jar.name, "aether-solaris-9.8.7-beta.1.jar")
         self.assertEqual(json.loads(contents(jar)["fabric.mod.json"])["version"], "9.8.7-beta.1")
 
     def test_invalid_version_is_refused(self):

@@ -1,0 +1,1 @@
+$execute positioned $(x) -64 $(z) positioned ~-8 ~ ~-8 as @e[type=minecraft:marker,tag=aether_solaris.anchor,dx=15,dy=448,dz=15,limit=1] at @s align xyz run function aether_solaris:step/site_unforceload

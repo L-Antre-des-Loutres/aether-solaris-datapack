@@ -30,6 +30,6 @@
   "site_check": {
     "margin": 48,
     "step": 32,
-    "surface_block": "#rlm_spawn:sea_surface"
+    "surface_block": "#aether_solaris:sea_surface"
   }
 }

@@ -28,8 +28,8 @@ from nbtio import read_nbt_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SERVER_DIR = REPO_ROOT / "tools/.server"
-BIOME_TAG = "data/rlm_spawn/tags/worldgen/biome/has_structure/spawn_lot.json"
-STATE_RE = r"#state has (-?\d+) \[rlm_spawn\]|Can't get value of rlm_spawn for #state"
+BIOME_TAG = "data/aether_solaris/tags/worldgen/biome/has_structure/spawn_lot.json"
+STATE_RE = r"#state has (-?\d+) \[aether_solaris\]|Can't get value of aether_solaris for #state"
 
 
 class Server:
@@ -78,16 +78,16 @@ class Server:
         return self.wait_for(pattern, timeout)
 
     def state(self):
-        m = self.command("scoreboard players get #state rlm_spawn", STATE_RE)
+        m = self.command("scoreboard players get #state aether_solaris", STATE_RE)
         return int(m.group(1)) if m.group(1) is not None else None
 
     def score(self, holder):
-        m = self.command("scoreboard players get %s rlm_spawn" % holder,
-                         r"%s has (-?\d+) \[rlm_spawn\]|Can't get value of rlm_spawn for %s" % (holder, holder))
+        m = self.command("scoreboard players get %s aether_solaris" % holder,
+                         r"%s has (-?\d+) \[aether_solaris\]|Can't get value of aether_solaris for %s" % (holder, holder))
         return int(m.group(1)) if m.group(1) is not None else None
 
     def storage(self):
-        m = self.command("data get storage rlm_spawn:data", r"Storage rlm_spawn:data has the following contents: (.*)$")
+        m = self.command("data get storage aether_solaris:data", r"Storage aether_solaris:data has the following contents: (.*)$")
         return parse_storage(m.group(1))
 
     def test(self, cmd):
@@ -158,7 +158,7 @@ def install_pack(run_dir, biome=None, reject_all=False):
     packs = run_dir / "world/datapacks"
     packs.mkdir(parents=True, exist_ok=True)
     jar = build_jar(REPO_ROOT, run_dir / "build")
-    target = packs / "rlm.zip"
+    target = packs / "aether-solaris.zip"
     if biome is None and not reject_all:
         shutil.copy(jar, target)
         return
@@ -169,7 +169,7 @@ def install_pack(run_dir, biome=None, reject_all=False):
                 data = json.dumps({"values": [biome]}).encode("utf-8")
             if reject_all and "/generated/site_ok_" in item.filename:
                 # surface impossible : tous les sites sont refusés
-                data = data.replace(b"#rlm_spawn:sea_surface", b"minecraft:bedrock")
+                data = data.replace(b"#aether_solaris:sea_surface", b"minecraft:bedrock")
             dst.writestr(item, data)
 
 
@@ -195,7 +195,7 @@ class Report:
 def datapack_errors(run_dir):
     log = (run_dir / "logs/latest.log").read_text(encoding="utf-8", errors="replace")
     return [line for line in log.splitlines()
-            if "/ERROR]" in line and ("rlm_spawn" in line or "Failed to load" in line)]
+            if "/ERROR]" in line and ("aether_solaris" in line or "Failed to load" in line)]
 
 
 def spawn_level_dat(run_dir):
@@ -233,14 +233,14 @@ def run_normal(java, seed, report):
         print("      rotation %s, repère %d %d, spawn %s" % (lot.get("rotation"), lot["x"], lot["z"], pos))
         report.check("spawn dans le biome",
                      server.test("execute in minecraft:overworld positioned %s if biome ~ ~ ~ "
-                                 "#rlm_spawn:has_structure/spawn_lot" % pos))
+                                 "#aether_solaris:has_structure/spawn_lot" % pos))
         report.check("plancher sous le spawn (%s)" % floor,
                      server.test("execute in minecraft:overworld positioned %s if block ~ ~-1 ~ %s" % (pos, floor)))
         if ground_layer < 0:
             report.check("surface (eau ou sol) intacte sous le build",
                          server.test("execute in minecraft:overworld positioned %s unless block ~ ~-%d ~ #minecraft:air"
                                      % (pos, spawn_rise)))
-        m = server.command("locate structure rlm_spawn:spawn_lot",
+        m = server.command("locate structure aether_solaris:spawn_lot",
                            r"is at \[(-?\d+), [^,]+, (-?\d+)\]|Could not find")
         report.check("/locate trouve le repère", m.group(1) is not None
                      and (int(m.group(1)), int(m.group(2))) == (int(lot["x"]), int(lot["z"])), m.group(0))

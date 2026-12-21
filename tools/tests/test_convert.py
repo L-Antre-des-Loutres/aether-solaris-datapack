@@ -60,12 +60,12 @@ class ConvertTest(unittest.TestCase):
 
     def test_converts_test_base(self):
         out = self.out()
-        stale = out / "data/rlm_spawn/structure/base/old.nbt"
+        stale = out / "data/aether_solaris/structure/base/old.nbt"
         stale.parent.mkdir(parents=True)
         stale.write_bytes(b"x")
         with contextlib.redirect_stderr(io.StringIO()):
             convert(BASE_CONFIG, out)
-        base = out / "data/rlm_spawn/structure/base"
+        base = out / "data/aether_solaris/structure/base"
         names = sorted(p.stem for p in base.glob("*.nbt"))
         self.assertEqual(len(names), 8)
         self.assertNotIn("old", names)
@@ -73,18 +73,18 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(list(p["size"]), [41, 30, 40])
         self.assertEqual(p["DataVersion"], 3955)
         self.assertEqual(sum(non_air_count(read_nbt_file(base / (n + ".nbt"))) for n in names), 27660)
-        lot = read_nbt_file(out / "data/rlm_spawn/structure/lot.nbt")
+        lot = read_nbt_file(out / "data/aether_solaris/structure/lot.nbt")
         self.assertEqual(list(lot["size"]), [82, 60, 81])
-        self.assertEqual(lot["entities"][0]["nbt"]["Tags"], ["rlm_spawn.anchor"])
-        gen = out / "data/rlm_spawn/function/generated"
+        self.assertEqual(lot["entities"][0]["nbt"]["Tags"], ["aether_solaris.anchor"])
+        gen = out / "data/aether_solaris/function/generated"
         place = (gen / "place_clockwise_90.mcfunction").read_text(encoding="utf-8")
-        self.assertIn("place template rlm_spawn:base/p_1_0_1 ~-41 ~0 ~41 clockwise_90", place)
+        self.assertIn("place template aether_solaris:base/p_1_0_1 ~-41 ~0 ~41 clockwise_90", place)
         self.assertIn("spawn.yaw set value 90", place)
-        self.assertIn("execute positioned ~-40 ~1 ~41 run function rlm_spawn:step/set_spawn", place)
-        self.assertIn("function rlm_spawn:generated/verify_clockwise_90", place)
+        self.assertIn("execute positioned ~-40 ~1 ~41 run function aether_solaris:step/set_spawn", place)
+        self.assertIn("function aether_solaris:generated/verify_clockwise_90", place)
         half = (gen / "place_clockwise_180.mcfunction").read_text(encoding="utf-8")
         # argument de rotation des commandes 1.21.1 : none, clockwise_90, 180, counterclockwise_90
-        self.assertIn("place template rlm_spawn:base/p_1_0_1 ~-41 ~0 ~-41 180", half)
+        self.assertIn("place template aether_solaris:base/p_1_0_1 ~-41 ~0 ~-41 180", half)
         self.assertNotIn(" clockwise_180", half)
         self.assertIn("spawn.yaw set value -90",
                       (gen / "place_counterclockwise_90.mcfunction").read_text(encoding="utf-8"))
@@ -109,11 +109,11 @@ class ConvertTest(unittest.TestCase):
                    site_check={"margin": 48, "step": 32, "surface_block": "minecraft:water"})
         with contextlib.redirect_stderr(io.StringIO()):
             convert(cfg, self.out())
-        gen = self.out() / "data/rlm_spawn/function/generated"
+        gen = self.out() / "data/aether_solaris/function/generated"
         ok = (gen / "site_ok_none.mcfunction").read_text(encoding="utf-8")
         # emprise 0..81 x 0..80, marge 48 -> -48..129 x -48..128, pas de 32 + bords : 7 x 7 points
         self.assertEqual(ok.count("unless biome"), 49)
-        self.assertIn("execute unless biome ~-48 ~ ~-48 #rlm_spawn:has_structure/spawn_lot run return fail", ok)
+        self.assertIn("execute unless biome ~-48 ~ ~-48 #aether_solaris:has_structure/spawn_lot run return fail", ok)
         self.assertIn("execute unless block ~129 ~ ~128 minecraft:water run return fail", ok)
         self.assertIn("execute unless block ~129 ~1 ~128 minecraft:air run return fail", ok)
         self.assertTrue(ok.rstrip().endswith("return 1"))
@@ -127,7 +127,7 @@ class ConvertTest(unittest.TestCase):
     def test_no_site_check_by_default(self):
         src = self.synthetic((2, 1, 1), ["minecraft:air", "minecraft:stone"], [1, 1])
         convert({"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}, self.out())
-        gen = self.out() / "data/rlm_spawn/function/generated"
+        gen = self.out() / "data/aether_solaris/function/generated"
         self.assertNotIn("unless", (gen / "site_ok_none.mcfunction").read_text(encoding="utf-8"))
         self.assertTrue((gen / "site_ok_none.mcfunction").read_text(encoding="utf-8").rstrip().endswith("return 1"))
         self.assertNotIn("forceload", (gen / "site_forceload_none.mcfunction").read_text(encoding="utf-8"))
@@ -135,7 +135,7 @@ class ConvertTest(unittest.TestCase):
     def test_foundation_is_filled_before_the_build(self):
         with contextlib.redirect_stderr(io.StringIO()):
             convert(BASE_CONFIG, self.out())
-        gen = self.out() / "data/rlm_spawn/function/generated"
+        gen = self.out() / "data/aether_solaris/function/generated"
         place = (gen / "place_none.mcfunction").read_text(encoding="utf-8")
         filler = " minecraft:grass_block replace #minecraft:replaceable"
         self.assertIn("fill ~0 ~-1 ~0 ~81 ~-1 ~80" + filler, place)
@@ -153,14 +153,14 @@ class ConvertTest(unittest.TestCase):
     def test_no_foundation_by_default(self):
         src = self.synthetic((2, 1, 1), ["minecraft:air", "minecraft:stone"], [1, 1])
         convert({"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}, self.out())
-        place = (self.out() / "data/rlm_spawn/function/generated/place_none.mcfunction").read_text(encoding="utf-8")
+        place = (self.out() / "data/aether_solaris/function/generated/place_none.mcfunction").read_text(encoding="utf-8")
         self.assertNotIn("fill ", place)
 
     def test_fill_commands_stay_under_the_volume_limit(self):
         src = self.synthetic((200, 1, 1), ["minecraft:air", "minecraft:stone"], [1] * 200)
         convert({"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0,
                  "foundation_depth": 20}, self.out())
-        place = (self.out() / "data/rlm_spawn/function/generated/place_none.mcfunction").read_text(encoding="utf-8")
+        place = (self.out() / "data/aether_solaris/function/generated/place_none.mcfunction").read_text(encoding="utf-8")
         fills = re.findall(FILL_RE, place)
         self.assertTrue(fills)
         covered = 0
@@ -178,12 +178,12 @@ class ConvertTest(unittest.TestCase):
         src = self.synthetic((sx, sy, sz), ["minecraft:air", "minecraft:stone"], ids)
         convert({"litematic": src, "ground_layer": -1, "spawn": [0, 1, 0], "spawn_yaw": 0}, self.out())
         # trim garde seulement la couche 0 (pierre) : 2 x 1 x 1
-        gen = self.out() / "data/rlm_spawn/function/generated"
+        gen = self.out() / "data/aether_solaris/function/generated"
         place = (gen / "place_none.mcfunction").read_text(encoding="utf-8")
-        self.assertIn("place template rlm_spawn:base/p_0_0_0 ~0 ~1 ~0 none", place)
-        self.assertIn("execute positioned ~0 ~2 ~0 run function rlm_spawn:step/set_spawn", place)
+        self.assertIn("place template aether_solaris:base/p_0_0_0 ~0 ~1 ~0 none", place)
+        self.assertIn("execute positioned ~0 ~2 ~0 run function aether_solaris:step/set_spawn", place)
         self.assertIn("execute unless block ~0 ~1 ~0 minecraft:stone", (gen / "verify_none.mcfunction").read_text(encoding="utf-8"))
-        lot = read_nbt_file(self.out() / "data/rlm_spawn/structure/lot.nbt")
+        lot = read_nbt_file(self.out() / "data/aether_solaris/structure/lot.nbt")
         self.assertEqual(list(lot["size"]), [2, 2, 1])
 
     def test_rejects_ground_layer_below_minus_one(self):
@@ -198,10 +198,10 @@ class ConvertTest(unittest.TestCase):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             convert({"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}, self.out())
-        piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_0_0_0.nbt")
+        piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_0_0_0.nbt")
         self.assertEqual(piece["DataVersion"], 2586)
         self.assertEqual([p["Name"] for p in piece["palette"]], ["minecraft:stone", "minecraft:grass"])
-        verify = (self.out() / "data/rlm_spawn/function/generated/verify_none.mcfunction").read_text(encoding="utf-8")
+        verify = (self.out() / "data/aether_solaris/function/generated/verify_none.mcfunction").read_text(encoding="utf-8")
         self.assertIn("minecraft:short_grass", verify)     # nom après mise à jour par le jeu
         self.assertNotIn("minecraft:grass ", verify)
         self.assertEqual(err.getvalue(), "")
@@ -213,10 +213,10 @@ class ConvertTest(unittest.TestCase):
         src = self.synthetic((2, 1, 1), ["minecraft:air", "minecraft:stone"], [1, 1], entities=ents)
         base = {"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}
         convert(dict(base, exclude_entities=["cobblemon:pokemon"]), self.out())
-        piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_0_0_0.nbt")
+        piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_0_0_0.nbt")
         self.assertEqual([e["nbt"]["id"] for e in piece["entities"]], ["minecraft:armor_stand"])
         convert(base, self.out())
-        piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_0_0_0.nbt")
+        piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_0_0_0.nbt")
         self.assertEqual(len(piece["entities"]), 2)
 
     def test_containers_can_be_emptied(self):
@@ -227,7 +227,7 @@ class ConvertTest(unittest.TestCase):
         base = {"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}
 
         def chest_nbt():
-            piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_0_0_0.nbt")
+            piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_0_0_0.nbt")
             return [b["nbt"] for b in piece["blocks"] if "nbt" in b][0]
         convert(dict(base, empty_containers=True), self.out())
         self.assertNotIn("Items", chest_nbt())
@@ -245,10 +245,10 @@ class ConvertTest(unittest.TestCase):
         src = self.synthetic((sx, sy, sz), names, ids)
         convert({"litematic": src, "ground_layer": 1, "spawn": [1, 2, 0], "spawn_yaw": 0,
                  "ground_blocks": ["minecraft:water", "minecraft:kelp"]}, self.out())
-        piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_0_0_0.nbt")
+        piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_0_0_0.nbt")
         pos = written_positions(piece)
         self.assertEqual(pos, {(1, 0, 0), (0, 2, 0), (1, 2, 0)})
-        verify = (self.out() / "data/rlm_spawn/function/generated/verify_none.mcfunction").read_text(encoding="utf-8")
+        verify = (self.out() / "data/aether_solaris/function/generated/verify_none.mcfunction").read_text(encoding="utf-8")
         self.assertNotIn("water", verify)
         self.assertNotIn("kelp", verify)
 
@@ -256,7 +256,7 @@ class ConvertTest(unittest.TestCase):
         # un serveur sans le mod ne connaît pas ses blocs : la vérification s'appuie sur le vanilla
         src = self.synthetic((3, 1, 1), ["minecraft:air", "minecraft:stone", "cobblemon:pc"], [1, 2, 2])
         convert({"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}, self.out())
-        verify = (self.out() / "data/rlm_spawn/function/generated/verify_none.mcfunction").read_text(encoding="utf-8")
+        verify = (self.out() / "data/aether_solaris/function/generated/verify_none.mcfunction").read_text(encoding="utf-8")
         self.assertIn("minecraft:stone", verify)
         self.assertNotIn("cobblemon:pc", verify)
 
@@ -276,13 +276,13 @@ class ConvertTest(unittest.TestCase):
         put(4, 2, 4)
         src = self.synthetic((5, 3, 5), ["minecraft:air", "minecraft:stone"], ids)
         convert({"litematic": src, "ground_layer": 2, "spawn": [1, 2, 1], "spawn_yaw": 0}, self.out())
-        piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_0_0_0.nbt")
+        piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_0_0_0.nbt")
         pos = written_positions(piece)
         self.assertIn((2, 1, 2), pos)       # air enfermé
         self.assertNotIn((0, 0, 0), pos)    # air extérieur enterré
         self.assertNotIn((0, 1, 4), pos)
         self.assertIn((2, 2, 2), pos)       # air au-dessus du sol
-        self.assertEqual(list(read_nbt_file(self.out() / "data/rlm_spawn/structure/lot.nbt")["size"]), [5, 1, 5])
+        self.assertEqual(list(read_nbt_file(self.out() / "data/aether_solaris/structure/lot.nbt")["size"]), [5, 1, 5])
 
     def test_block_entity_lands_in_its_piece(self):
         ids = [1] * 50
@@ -291,7 +291,7 @@ class ConvertTest(unittest.TestCase):
         src = self.synthetic((50, 1, 1), ["minecraft:air", "minecraft:stone", "minecraft:chest"], ids,
                              tile_entities=[chest])
         convert({"litematic": src, "ground_layer": 0, "spawn": [0, 1, 0], "spawn_yaw": 0}, self.out())
-        piece = read_nbt_file(self.out() / "data/rlm_spawn/structure/base/p_1_0_0.nbt")
+        piece = read_nbt_file(self.out() / "data/aether_solaris/structure/base/p_1_0_0.nbt")
         with_nbt = [b for b in piece["blocks"] if "nbt" in b]
         self.assertEqual(len(with_nbt), 1)
         self.assertEqual([int(c) for c in with_nbt[0]["pos"]], [5, 0, 0])

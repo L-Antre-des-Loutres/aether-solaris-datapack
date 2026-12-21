@@ -1,7 +1,7 @@
 {
-  "name": "RLM",
+  "name": "Cobblemon Royaume de Loutre Mer",
   "order": 0,
-  "displayName": "cobblemon.starterselection.category.rlm",
+  "displayName": "Royaume de Loutre Mer",
   "pokemon": [
     "Fennekin rlm=true level=10",
     "Squirtle rlm=true level=10",
