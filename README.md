@@ -1,62 +1,48 @@
 # Aether Solaris
 
-Datapack du modpack « Cobblemon Aether Solaris » (Fabric, Minecraft 1.21.1).
-Il contient les starters Cobblemon (`data/cobblemon/starters/`) et le spawn dans
-la structure de départ (`data/aether_solaris/`).
+Datapack du modpack **Cobblemon Aether Solaris** (Fabric, Minecraft 1.21.1). Il ajoute :
+
+- **un spawn** : chaque nouveau monde commence au Paradis Æther, une ville sur l'océan ;
+- **des starters** : les formes Royaume de Loutre Mer et Solstice dans l'écran de choix.
+
+## Prérequis
+
+| Mod | Utilité |
+| --- | --- |
+| [Cobblemon](https://modrinth.com/mod/cobblemon) | Starters et blocs du spawn |
+| [Cobblemon RLM](https://modrinth.com/mod/cobblemon-rlm) | Formes des starters Royaume de Loutre Mer |
+| [Cobblemon Solstice](https://modrinth.com/mod/cobblemon-solstice) | Formes des starters Solstice |
+| [Cobblemon Trainers](https://modrinth.com/mod/cobblemon-trainers) | Générateur de dresseurs du spawn |
+| Cobblemon Megatrainers | Dresseur Méga-Blizzaroi de ce générateur |
+| Cobblemon League Screen | Écran de ligue du spawn |
+
+Sans Cobblemon RLM ou Solstice, leurs starters apparaissent sous leur forme normale.
+Les blocs d'un mod absent manquent dans le spawn.
 
 ## Installation
 
-Chaque [release](https://github.com/L-Antre-des-Loutres/lutra-solaris-datapack/releases)
+Chaque [release](https://github.com/L-Antre-des-Loutres/aether-solaris-datapack/releases)
 contient deux fichiers, avec le même contenu. En installer **un seul** :
 
-- **le jar** (conseillé pour le modpack) : à poser dans `mods/` (Fabric, avec Fabric
-  API). Le datapack est actif dans tous les mondes ;
-- **le zip** : datapack à ajouter à l'écran de création du monde, ou dans
-  `world/datapacks/` **avant** le premier démarrage d'un serveur. Ajouté plus tard,
-  il n'apporte que les starters, pas le spawn.
-
-[Cobblemon Solstice](https://github.com/L-Antre-des-Loutres/cobblemon-solstice) doit
-aussi être installé : sans lui, les starters Solstice apparaissent sous leur forme normale.
-
-Pour construire les deux fichiers soi-même (dans `build/`) :
-
-```bash
-python tools/build_jar.py
-```
+- **`aether-solaris-<version>.jar`** (conseillé) : à poser dans `mods/`, avec Fabric API.
+  Le datapack est actif dans tous les mondes ;
+- **`aether-solaris-<version>.zip`** : datapack à ajouter à l'écran de création du monde,
+  ou dans `world/datapacks/` **avant** le premier démarrage d'un serveur. Ajouté plus
+  tard, il n'apporte que les starters, pas le spawn.
 
 ## Les starters
 
-Chaque fichier de `data/cobblemon/starters/` est une catégorie de l'écran de choix :
-
-| Fichier | Catégorie | Starters (niveau 10) |
+| Catégorie | Starters (niveau 10) | Fichier |
 | --- | --- | --- |
-| `rlm.json` | Royaume de Loutre Mer | Feunnec, Carapuce et Germignon, forme RLM |
-| `solstice.json` | Solstice | Tortipouss et Otaquin, forme Solstice |
+| Royaume de Loutre Mer | Feunnec, Carapuce et Germignon, forme RLM | `rlm.json` |
+| Solstice | Tortipouss et Otaquin, forme Solstice | `solstice.json` |
 
-## Garder un monde de développement à jour
+Chaque fichier de `data/cobblemon/starters/` est une catégorie de l'écran de choix ;
+`order` règle leur ordre d'affichage.
 
-Lister les mondes dans `tools/.dev_worlds` (non committé), un chemin par ligne, puis :
+## Le spawn
 
-```bash
-python tools/sync_dev.py --watch
-```
-
-Le datapack est recopié dans leur dossier `datapacks/` à chaque modification (sans
-`--watch` : une seule fois). Rouvrir le monde pour charger les changements.
-
-## Publier une version
-
-Sur GitHub, **Releases → Draft a new release**, créer un tag `vX.Y.Z` puis publier.
-GitHub Actions construit le zip et le jar et les joint à la release. La version vient
-du tag ; celle de `fabric.mod.json` ne sert qu'aux constructions locales.
-
-Pour compléter une release déjà publiée : **Actions → release → Run workflow**, avec
-son tag.
-
-## Le spawn dans la structure
-
-Le build actuel est le **Paradis Æther** (`tools/source/paradis-aether.litematic`),
-posé **sur l'océan**.
+On commence l'aventure au **Paradis Æther**, une ville posée **sur l'océan**.
 
 À la création d'un monde, le jeu marque des emplacements (repères invisibles) dans
 les biomes choisis. Au premier chargement, le datapack prend celui qui est le plus
@@ -69,6 +55,36 @@ sans lit, on revient au point d'apparition.
 - Si aucun terrain n'est trouvé, le spawn reste normal et un message le signale.
 - `/locate structure aether_solaris:spawn_lot` retrouve l'emplacement.
 
+### Limites connues
+
+- La vérification du site se fait sur une grille de points : une île plus petite
+  que l'écart entre deux points (32 blocs) pourrait passer entre les mailles.
+- Le build est orienté au hasard d'un monde à l'autre.
+- Au retour de l'End sans lit, le jeu fait réapparaître sur le toit.
+
+## Développement
+
+Python 3.10 ou plus récent, sans bibliothèque supplémentaire.
+
+### Construire le zip et le jar
+
+```bash
+python tools/build_jar.py
+```
+
+Les deux fichiers sont écrits dans `build/`.
+
+### Garder un monde de développement à jour
+
+Lister les mondes dans `tools/.dev_worlds` (non committé), un chemin par ligne, puis :
+
+```bash
+python tools/sync_dev.py --watch
+```
+
+Le datapack est recopié dans leur dossier `datapacks/` à chaque modification (sans
+`--watch` : une seule fois). Rouvrir le monde pour charger les changements.
+
 ### Changer le biome
 
 Liste des biomes : `data/aether_solaris/tags/worldgen/biome/has_structure/spawn_lot.json`.
@@ -80,6 +96,8 @@ remettre `"beard_box"` (terrain aplani autour du build) et prévoir des fondatio
 (`foundation_depth` ci-dessous).
 
 ### Changer le build
+
+Le build actuel vient de `tools/source/paradis-aether.litematic`.
 
 1. Mettre le nouveau fichier Litematica dans `tools/source/` (une seule région,
    au plus 256 chunks à charger, soit environ 224 x 224 blocs) et indiquer son
@@ -120,19 +138,11 @@ python tools/build_jar.py
 ```
 
 Le convertisseur avertit si le build contient des blocs de mods ou vient d'une
-version plus récente que 1.21.1. Un build d'une version plus ancienne (le Paradis
-Æther est en 1.16.5) garde sa version : le jeu met à jour ses blocs et ses
-panneaux au chargement. Les fichiers de `data/aether_solaris/structure/` et
+version plus récente que 1.21.1. Un build d'une version plus ancienne garde sa
+version : le jeu met à jour ses blocs et ses panneaux au chargement. Les fichiers de `data/aether_solaris/structure/` et
 `data/aether_solaris/function/generated/` sont régénérés : ne pas les éditer à la main.
 
-### Limites connues
-
-- La vérification du site se fait sur une grille de points : une île plus petite
-  que l'écart entre deux points (32 blocs) pourrait passer entre les mailles.
-- Le build est orienté au hasard d'un monde à l'autre.
-- Au retour de l'End sans lit, le jeu fait réapparaître sur le toit.
-
-## Tests
+### Tests
 
 ```bash
 python -m unittest discover -s tools/tests -v
@@ -147,3 +157,16 @@ python tools/server_test.py --java <chemin vers java.exe> --seed rlm-1
 
 Options : `--biome minecraft:the_void` (biome introuvable) et `--existing-world`
 (monde déjà existant).
+
+### Publier une version
+
+Sur GitHub, **Releases → Draft a new release**, créer un tag `vX.Y.Z` puis publier.
+GitHub Actions construit le zip et le jar et les joint à la release. La version vient
+du tag ; celle de `fabric.mod.json` ne sert qu'aux constructions locales.
+
+Pour compléter une release déjà publiée : **Actions → release → Run workflow**, avec
+son tag.
+
+## Licence
+
+[Otter's Den Open License](LICENSE), par L'Antre des Loutres.
