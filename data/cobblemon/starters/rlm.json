@@ -1,5 +1,6 @@
 {
   "name": "RLM",
+  "order": 0,
   "displayName": "cobblemon.starterselection.category.rlm",
   "pokemon": [
     "Fennekin rlm=true level=10",

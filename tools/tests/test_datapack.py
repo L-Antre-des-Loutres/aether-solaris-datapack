@@ -21,6 +21,17 @@ class DatapackTest(unittest.TestCase):
             with self.subTest(f=str(f.relative_to(REPO_ROOT))):
                 json.loads(f.read_text(encoding="utf-8"))
 
+    def test_starter_categories(self):
+        categories = [json.loads(f.read_text(encoding="utf-8")) for f in DATA.glob("*/starters/*.json")]
+        by_name = {c["name"]: c for c in categories}
+        self.assertEqual(len(by_name), len(categories), "le nom identifie la catégorie choisie")
+        self.assertEqual(set(by_name), {"RLM", "Solstice"})
+        for c in categories:
+            with self.subTest(category=c["name"]):
+                self.assertTrue(c["displayName"].strip())
+                self.assertTrue(c["pokemon"])
+        self.assertTrue(all("solstice=true" in p.split() for p in by_name["Solstice"]["pokemon"]))
+
     def test_function_references_exist(self):
         refs = set()
         for f in DATA.rglob("*.mcfunction"):

@@ -1,34 +1,72 @@
-"""Assemble le datapack en jar Fabric sans code, à poser dans mods/.
+"""Assemble le datapack en deux fichiers au contenu identique :
 
-Usage : python tools/build_jar.py   (écrit dans build/)
+- <id>-<version>.zip : datapack à poser dans le dossier datapacks/ d'un monde ;
+- <id>-<version>.jar : mod Fabric sans code, à poser dans mods/.
+
+Usage : python tools/build_jar.py [--version 1.2.3] [--root dossier] [--out dossier]
+
+Par défaut, la version est celle de fabric.mod.json et les fichiers vont dans build/.
 """
+import argparse
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
 
-ROOT_FILES = ("fabric.mod.json", "pack.mcmeta", "LICENSE")
+PACK_FILES = ("pack.mcmeta", "LICENSE")
+VERSION_PATTERN = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?")
 
 
-def build_jar(repo_root: Path, out_dir: Path) -> Path:
-    repo_root = Path(repo_root)
-    out_dir = Path(out_dir)
+def read_mod(repo_root: Path, version: str | None) -> dict:
     mod = json.loads((repo_root / "fabric.mod.json").read_text(encoding="utf-8"))
-    jar = out_dir / f"{mod['id']}-{mod['version']}.jar"
+    if version is not None:
+        mod["version"] = version
+    if not VERSION_PATTERN.fullmatch(mod["version"]):
+        raise ValueError(f"numéro de version invalide : {mod['version']} (attendu : 1.2.3)")
+    return mod
+
+
+def pack_files(repo_root: Path) -> list[Path]:
+    data = sorted(path for path in (repo_root / "data").rglob("*") if path.is_file())
+    return [repo_root / name for name in PACK_FILES] + data
+
+
+def write_pack(zf: zipfile.ZipFile, repo_root: Path) -> None:
+    for path in pack_files(repo_root):
+        zf.write(path, path.relative_to(repo_root).as_posix())
+
+
+def build_zip(repo_root: Path, out_dir: Path, version: str | None = None) -> Path:
+    repo_root, out_dir = Path(repo_root), Path(out_dir)
+    mod = read_mod(repo_root, version)
     out_dir.mkdir(parents=True, exist_ok=True)
+    pack = out_dir / f"{mod['id']}-{mod['version']}.zip"
+    with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as zf:
+        write_pack(zf, repo_root)
+    return pack
+
+
+def build_jar(repo_root: Path, out_dir: Path, version: str | None = None) -> Path:
+    repo_root, out_dir = Path(repo_root), Path(out_dir)
+    mod = read_mod(repo_root, version)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    jar = out_dir / f"{mod['id']}-{mod['version']}.jar"
     with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name in ROOT_FILES:
-            zf.write(repo_root / name, name)
-        for path in sorted((repo_root / "data").rglob("*")):
-            if path.is_file():
-                zf.write(path, path.relative_to(repo_root).as_posix())
+        zf.writestr("fabric.mod.json", json.dumps(mod, indent=2, ensure_ascii=False) + "\n")
+        write_pack(zf, repo_root)
     return jar
 
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
-    jar = build_jar(repo_root, repo_root / "build")
-    print(jar)
+    parser = argparse.ArgumentParser(description="Construit le zip et le jar du datapack.")
+    parser.add_argument("--version", help="version des fichiers (défaut : fabric.mod.json)")
+    parser.add_argument("--root", type=Path, default=repo_root, help="dossier du datapack")
+    parser.add_argument("--out", type=Path, default=repo_root / "build", help="dossier de sortie")
+    args = parser.parse_args()
+    print(build_zip(args.root, args.out, args.version))
+    print(build_jar(args.root, args.out, args.version))
     return 0
 
 

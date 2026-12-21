@@ -1,0 +1,50 @@
+# Construit le zip (datapack) et le jar (mod Fabric sans code), puis les joint à la release GitHub.
+#
+# Se lance quand une release est publiée : son tag donne la version (v1.2.3 -> 1.2.3).
+# Peut aussi être lancé à la main (Actions > release > Run workflow) pour une release déjà
+# publiée : le contenu vient du tag, le script de construction vient de la branche choisie.
+
+name: release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag de la release à compléter (ex. v1.2.3)
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Récupérer le datapack au tag
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: pack
+
+      - name: Récupérer le script de construction
+        uses: actions/checkout@v6
+        with:
+          path: workflow
+          sparse-checkout: tools
+
+      - name: Vérifier le datapack
+        working-directory: pack
+        run: python3 -m unittest discover -s tools/tests
+
+      - name: Construire le zip et le jar
+        run: python3 workflow/tools/build_jar.py --root pack --version "${TAG#v}" --out build
+
+      - name: Joindre les fichiers à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" build/*.zip build/*.jar --clobber

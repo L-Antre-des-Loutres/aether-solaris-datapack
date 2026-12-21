@@ -1,0 +1,9 @@
+{
+  "name": "Solstice",
+  "order": 1,
+  "displayName": "Solstice",
+  "pokemon": [
+    "Turtwig solstice=true level=10",
+    "Popplio solstice=true level=10"
+  ]
+}

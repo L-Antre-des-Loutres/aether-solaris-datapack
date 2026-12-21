@@ -6,14 +6,52 @@ la structure de départ (`data/rlm_spawn/`).
 
 ## Installation
 
-Construire le jar puis le poser dans le dossier `mods/` du pack :
+Chaque [release](https://github.com/L-Antre-des-Loutres/royaume-loutre-mer-datapack/releases)
+contient deux fichiers, avec le même contenu. En installer **un seul** :
+
+- **le jar** (conseillé pour le modpack) : à poser dans `mods/` (Fabric, avec Fabric
+  API). Le datapack est actif dans tous les mondes ;
+- **le zip** : datapack à ajouter à l'écran de création du monde, ou dans
+  `world/datapacks/` **avant** le premier démarrage d'un serveur. Ajouté plus tard,
+  il n'apporte que les starters, pas le spawn.
+
+[Cobblemon Solstice](https://github.com/L-Antre-des-Loutres/cobblemon-solstice) doit
+aussi être installé : sans lui, les starters Solstice apparaissent sous leur forme normale.
+
+Pour construire les deux fichiers soi-même (dans `build/`) :
 
 ```bash
 python tools/build_jar.py
 ```
 
-Le jar est écrit dans `build/`. Il active tout le datapack : le spawn **et** les
-starters RLM.
+## Les starters
+
+Chaque fichier de `data/cobblemon/starters/` est une catégorie de l'écran de choix :
+
+| Fichier | Catégorie | Starters (niveau 10) |
+| --- | --- | --- |
+| `rlm.json` | RLM | Feunnec, Carapuce et Germignon, forme RLM |
+| `solstice.json` | Solstice | Tortipouss et Otaquin, forme Solstice |
+
+## Garder un monde de développement à jour
+
+Lister les mondes dans `tools/.dev_worlds` (non committé), un chemin par ligne, puis :
+
+```bash
+python tools/sync_dev.py --watch
+```
+
+Le datapack est recopié dans leur dossier `datapacks/` à chaque modification (sans
+`--watch` : une seule fois). Rouvrir le monde pour charger les changements.
+
+## Publier une version
+
+Sur GitHub, **Releases → Draft a new release**, créer un tag `vX.Y.Z` puis publier.
+GitHub Actions construit le zip et le jar et les joint à la release. La version vient
+du tag ; celle de `fabric.mod.json` ne sert qu'aux constructions locales.
+
+Pour compléter une release déjà publiée : **Actions → release → Run workflow**, avec
+son tag.
 
 ## Le spawn dans la structure
 
@@ -71,7 +109,7 @@ remettre `"beard_box"` (terrain aplani autour du build) et prévoir des fondatio
 
    Les blocs de bedrock aux deux coins du Paradis Æther sont des repères de
    sélection : ils sont gardés.
-3. Régénérer puis reconstruire le jar :
+3. Régénérer puis reconstruire le zip et le jar :
 
 ```bash
 python tools/convert_spawn_base.py
