@@ -4,6 +4,7 @@
   "displayName": "Solstice",
   "pokemon": [
     "Turtwig solstice=true level=10",
-    "Popplio solstice=true level=10"
+    "Popplio solstice=true level=10",
+    "Tepig solstice=true level=10"
   ]
 }
