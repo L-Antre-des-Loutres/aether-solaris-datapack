@@ -1,4 +1,5 @@
-"""Publie le zip et le jar d'une version sur Modrinth, puis met à jour la description du projet.
+"""Publie le zip et le jar d'une version sur Modrinth, puis met à jour le projet : description
+et installation côté client et serveur.
 
 Usage : python tools/modrinth_publish.py --version 1.2.3 [--type release|beta|alpha]
         [--files dossier] [--changelog fichier] [--body MODRINTH.md] [--dry-run]
@@ -26,7 +27,7 @@ REVIEW_NAG = "project cannot have required validation nags while in review"
 class ApiError(Exception):
     def __init__(self, method: str, path: str, status: int, text: str):
         super().__init__(f"{method} {path} : HTTP {status} {text}")
-        self.text = text
+        self.status, self.text = status, text
 
 
 class Api:
@@ -124,13 +125,26 @@ def publish(api: Api, plan: list[tuple[dict, Path]]) -> None:
         print(f"{data['name']} publié : https://modrinth.com/project/{project}/version/{created['id']}")
 
 
-def update_description(api: Api, project: str, body: Path) -> None:
-    if not body.is_file():
+def project_changes(settings: dict[str, str], body: Path) -> dict[str, str]:
+    # Modrinth reporte client_side et server_side sur toutes les versions du projet.
+    changes = {side: settings[f"modrinth_{side}"] for side in ("client_side", "server_side")}
+    if body.is_file():
+        changes["body"] = body.read_text(encoding="utf-8")
+    else:
         print(f"::notice::pas de {body.name} dans cette version, la description ne change pas")
-        return
-    data = json.dumps({"body": body.read_text(encoding="utf-8")}).encode()
-    api.call("PATCH", f"/project/{project}", data, "application/json")
-    print(f"description mise à jour depuis {body.name}")
+    return changes
+
+
+def update_project(api: Api, project: str, changes: dict[str, str]) -> None:
+    try:
+        api.call("PATCH", f"/project/{project}", json.dumps(changes).encode(), "application/json")
+    except ApiError as error:
+        if error.status == 401:
+            print("::error::le token Modrinth doit pouvoir écrire les projets (Write projects) "
+                  "et les versions (Write versions)")
+        raise
+    print(f"projet mis à jour : client {changes['client_side']}, serveur {changes['server_side']}"
+          + (", description" if "body" in changes else ""))
 
 
 def main(argv: list[str] | None = None, base: str = API) -> int:
@@ -159,13 +173,15 @@ def main(argv: list[str] | None = None, base: str = API) -> int:
     changelog = args.changelog.read_text(encoding="utf-8") if args.changelog else ""
     try:
         plan = plan_versions(api, settings, args.version, args.type, args.files, changelog)
+        changes = project_changes(settings, args.body)
         if args.dry_run:
             for data, file in plan:
                 print(f"{file.name} ({file.stat().st_size} octets)")
                 print(json.dumps(data, indent=2, ensure_ascii=False))
+            print("projet :", json.dumps(changes, indent=2, ensure_ascii=False))
             return 0
         publish(api, plan)
-        update_description(api, project, args.body)
+        update_project(api, project, changes)
     except (ApiError, OSError) as error:
         print(f"::error::{error}")
         return 1

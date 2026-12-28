@@ -39,7 +39,7 @@ class FakeModrinth(BaseHTTPRequestHandler):
         elif self.command == "POST":
             self.reply(*server.post_reply)
         else:
-            self.reply(204)
+            self.reply(*server.patch_reply)
 
     do_GET = do_POST = do_PATCH = handle_any
 
@@ -60,7 +60,7 @@ class PublishTest(unittest.TestCase):
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeModrinth)
         self.server.calls, self.server.online, self.server.missing = [], [], None
-        self.server.post_reply = (200, {"id": "nouvelle"})
+        self.server.post_reply, self.server.patch_reply = (200, {"id": "nouvelle"}), (204,)
         threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -89,7 +89,7 @@ class PublishTest(unittest.TestCase):
             result.append((json.loads(data.get_payload(decode=True)), file.get_filename(), file.get_payload(decode=True)))
         return result
 
-    def test_publishes_both_files_then_the_description(self):
+    def test_publishes_both_files_then_updates_the_project(self):
         code, out = self.run_main("--type", "beta")
         self.assertEqual(code, 0, out)
         (zip_data, zip_name, zip_bytes), (jar_data, jar_name, jar_bytes) = self.uploads()
@@ -101,7 +101,8 @@ class PublishTest(unittest.TestCase):
                     for data in (zip_data, jar_data)]
         self.assertEqual(required, [["id-cobblemon"], ["id-cobblemon", "id-fabric-api"]])
         method, path, headers, body = self.server.calls[-1]
-        self.assertEqual((method, path, json.loads(body)), ("PATCH", "/project/PROJET", {"body": "# Æther"}))
+        self.assertEqual((method, path), ("PATCH", "/project/PROJET"))
+        self.assertEqual(json.loads(body), {"client_side": "required", "server_side": "required", "body": "# Æther"})
         self.assertEqual(headers["Authorization"], "jeton")
 
     def test_version_already_online_is_not_sent_again(self):
@@ -146,7 +147,14 @@ class PublishTest(unittest.TestCase):
     def test_missing_description_is_left_alone(self):
         (self.tmp / "MODRINTH.md").unlink()
         self.assertEqual(self.run_main()[0], 0)
-        self.assertEqual(self.sent("PATCH"), [])
+        (patch,) = self.sent("PATCH")
+        self.assertEqual(json.loads(patch[3]), {"client_side": "required", "server_side": "required"})
+
+    def test_missing_scope_is_explained(self):
+        self.server.patch_reply = (401, {"error": "invalid_credentials"})
+        code, out = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("Write projects", out)
 
     def test_repository_settings(self):
         settings = read_settings(SETTINGS)

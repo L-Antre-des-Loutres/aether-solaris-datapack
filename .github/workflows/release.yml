@@ -3,13 +3,14 @@
 #
 # Se lance quand une release est publiée : son tag donne la version (v1.2.3 -> 1.2.3), son texte
 # devient les notes de version, et la case « pre-release » en fait une bêta (alpha si le tag le dit).
-# Sur Modrinth, MODRINTH.md remplace aussi la description du projet.
+# Sur Modrinth, MODRINTH.md remplace aussi la description du projet, et toutes les versions sont
+# déclarées à installer côté client et côté serveur.
 #
 # Peut aussi être lancé à la main (Actions > release > Run workflow) pour une release déjà
 # publiée : le contenu vient du tag, les scripts et réglages viennent de la branche choisie.
 #
 # Réglages : .github/publish.properties. Secret : MODRINTH_TOKEN (lire et écrire les projets,
-# lire et créer des versions).
+# lire, créer et écrire des versions).
 
 name: release
 on:

@@ -104,6 +104,8 @@ constructions locales.
 - Le texte de la release devient les notes de version sur Modrinth.
 - La case **pre-release** publie une bêta (une alpha si le tag contient `alpha`).
 - `MODRINTH.md` remplace la description du projet : la modifier ici, pas sur le site.
+- Toutes les versions sont déclarées à installer côté client et côté serveur
+  (`modrinth_client_side` et `modrinth_server_side` dans `.github/publish.properties`).
 
 Pour reprendre une release déjà publiée : **Actions → release → Run workflow**, avec
 son tag et la plateforme. Une version déjà sur Modrinth n'est pas envoyée deux fois.
@@ -113,7 +115,8 @@ son tag et la plateforme. Une version déjà sur Modrinth n'est pas envoyée deu
 1. Copier l'ID du projet Modrinth dans `modrinth_id`, dans `.github/publish.properties`.
    Tant qu'il est vide, seule la release GitHub est complétée.
 2. Créer un [token Modrinth](https://modrinth.com/settings/pats) qui peut lire et
-   écrire les projets, lire et créer des versions.
+   écrire les projets (*Read/Write projects*), et lire, créer et écrire des versions
+   (*Read/Create/Write versions*).
 3. L'ajouter sur GitHub, dans **Settings → Secrets and variables → Actions**, sous le
    nom `MODRINTH_TOKEN`. Ne jamais l'écrire dans un fichier du dépôt.
 
