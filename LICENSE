@@ -1,24 +1,21 @@
-# 🦦 Otter's Den Open License
+MIT License
 
-By using, sharing, or modifying the content, creations, or data originating from **Otter's Den** ("L'Antre des Loutres"), you agree to the terms of this license.
+Copyright (c) 2026 L'Antre des Loutres
 
-### 1. Freedoms Granted (You are free to:)
-* **Share:** Copy, redistribute, and communicate the material in any medium or format.
-* **Adapt:** Remix, transform, and build upon the material for any purpose, including commercially.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The licensor cannot revoke these freedoms as long as you follow the license terms.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-### 2. Conditions of Reuse (Under the following terms:)
-* **Attribution (Cite the source):** You must give appropriate credit, provide a link to the original content, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests **Otter's Den** endorses you or your use.
-* **Required Notice:** The following statement (or equivalent) must accompany your reuse:
-  > *“Original content by Otter's Den (L'Antre des Loutres), used under the Otter's Den Open License.”*
-
-### 3. Limitation of Liability
-The content is provided "as is", without warranty of any kind, express or implied. **Otter's Den** shall not be held liable for any claims, damages, or other liability arising from the use or modification of the material by third parties.
-
----
-
-### How to use it in practice?
-To apply this license to your website, documents, or digital assets, simply add the following footer notice:
-
-> 📄 *Except where otherwise noted, content on this project is licensed under the Otter's Den Open License (CC BY 4.0 Equivalent).*
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

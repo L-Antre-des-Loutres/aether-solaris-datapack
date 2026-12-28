@@ -1,8 +1,15 @@
-# Construit le zip (datapack) et le jar (mod Fabric sans code), puis les joint à la release GitHub.
+# Construit le zip (datapack) et le jar (mod Fabric sans code), puis les publie sur Modrinth
+# et les joint à la release GitHub.
 #
-# Se lance quand une release est publiée : son tag donne la version (v1.2.3 -> 1.2.3).
+# Se lance quand une release est publiée : son tag donne la version (v1.2.3 -> 1.2.3), son texte
+# devient les notes de version, et la case « pre-release » en fait une bêta (alpha si le tag le dit).
+# Sur Modrinth, MODRINTH.md remplace aussi la description du projet.
+#
 # Peut aussi être lancé à la main (Actions > release > Run workflow) pour une release déjà
-# publiée : le contenu vient du tag, le script de construction vient de la branche choisie.
+# publiée : le contenu vient du tag, les scripts et réglages viennent de la branche choisie.
+#
+# Réglages : .github/publish.properties. Secret : MODRINTH_TOKEN (lire et écrire les projets,
+# lire et créer des versions).
 
 name: release
 on:
@@ -11,18 +18,26 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag de la release à compléter (ex. v1.2.3)
+        description: Tag de la release à publier (ex. v1.2.3)
         required: true
+      platforms:
+        description: Où la publier
+        type: choice
+        options: [all, modrinth, github]
+        default: all
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      type: ${{ steps.release.outputs.type }}
     steps:
       - name: Récupérer le datapack au tag
         uses: actions/checkout@v6
@@ -42,6 +57,77 @@ jobs:
 
       - name: Construire le zip et le jar
         run: python3 workflow/tools/build_jar.py --root pack --version "${TAG#v}" --out build
+
+      - name: Lire la release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$TAG" --json isPrerelease,url,body > release.json
+          jq -r 'if .body == "" then "See \(.url)" else .body end' release.json > build/CHANGELOG.md
+          type=release
+          if [ "$(jq -r .isPrerelease release.json)" = "true" ]; then
+            case "$TAG" in
+              *alpha*) type=alpha ;;
+              *) type=beta ;;
+            esac
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+
+      - name: Garder les fichiers
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: build/
+          if-no-files-found: error
+
+  modrinth:
+    needs: build
+    if: github.event_name == 'release' || inputs.platforms == 'all' || inputs.platforms == 'modrinth'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Récupérer la description au tag
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: pack
+
+      - name: Récupérer le script et les réglages
+        uses: actions/checkout@v6
+        with:
+          path: workflow
+          sparse-checkout: |
+            .github
+            tools
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: build
+
+      - name: Publier sur Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          USER_AGENT: ${{ github.repository }} (release workflow)
+          VERSION: ${{ needs.build.outputs.version }}
+          TYPE: ${{ needs.build.outputs.type }}
+        run: |
+          python3 workflow/tools/modrinth_publish.py --version "$VERSION" --type "$TYPE" \
+            --files build --changelog build/CHANGELOG.md --body pack/MODRINTH.md
+
+  github:
+    needs: build
+    if: github.event_name == 'release' || inputs.platforms == 'all' || inputs.platforms == 'github'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: build
 
       - name: Joindre les fichiers à la release
         env:
