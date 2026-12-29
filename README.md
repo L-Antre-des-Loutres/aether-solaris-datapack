@@ -30,6 +30,8 @@ Ajouté à un monde existant, le datapack n'apporte que les starters. Pour retro
 
 ## Documentation
 
+Les histoires des personnages sont sur le [wiki](https://github.com/L-Antre-des-Loutres/aether-solaris-datapack/wiki).
+
 La construction, les réglages du spawn, les tests et la publication sont décrits dans le [guide de développement](docs/DEVELOPPEMENT.md).
 
 ## Licence

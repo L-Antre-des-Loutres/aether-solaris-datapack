@@ -20,12 +20,14 @@
     "battle-standing": {
       "condition": "q.in_battle() == true",
       "poseTypes": ["STAND", "WALK", "FLOAT", "SWIM"],
-      "animations": ["q.look('head')", "q.bedrock('aether_solaris_theo', 'idle_battle')"]
+      "animations": ["q.look('head')", "q.bedrock('aether_solaris_theo', 'idle_battle')"],
+      "quirks": ["q.bedrock_quirk('aether_solaris_theo', q.array('pump', 'jab'), 4, 9, 1)"]
     },
     "standing": {
       "condition": "q.in_battle() == false",
       "poseTypes": ["STAND", "WALK"],
-      "animations": ["q.look('head')", "q.bedrock('aether_solaris_theo', 'idle')"]
+      "animations": ["q.look('head')", "q.bedrock('aether_solaris_theo', 'idle')"],
+      "quirks": ["q.bedrock_quirk('aether_solaris_theo', q.array('hop', 'wave', 'stretch', 'jog'), 5, 11, 1)"]
     },
     "floating": {
       "condition": "q.in_battle() == false",

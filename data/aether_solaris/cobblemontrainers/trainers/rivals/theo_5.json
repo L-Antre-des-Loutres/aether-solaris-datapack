@@ -1,0 +1,26 @@
+{
+  "name": "trainer.aether_solaris.theo_1.name",
+  "skin": {
+    "type": "model",
+    "value": "aether_solaris:theo"
+  },
+  "battle": {
+    "level": 50,
+    "difficulty": 4
+  },
+  "messages": {
+    "greeting": "trainer.aether_solaris.theo_5.greeting",
+    "start": "trainer.aether_solaris.theo_5.start",
+    "decline": "trainer.aether_solaris.theo_5.decline",
+    "win": "trainer.aether_solaris.theo_5.win",
+    "lose": "trainer.aether_solaris.theo_5.lose"
+  },
+  "progress": {
+    "listed": false
+  },
+  "requires": {
+    "defeated": ["rivals/theo_4"],
+    "message": "trainer.aether_solaris.theo.locked"
+  },
+  "team": []
+}

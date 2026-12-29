@@ -4,6 +4,9 @@
     "type": "model",
     "value": "aether_solaris:theo"
   },
+  "cosmetics": {
+    "leftShoulder": "turtwig solstice=true"
+  },
   "battle": {
     "level": 10,
     "difficulty": 2

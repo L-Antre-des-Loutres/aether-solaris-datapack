@@ -26,7 +26,17 @@ Le datapack est recopié dans leur dossier `datapacks/` à chaque modification (
 Un dresseur est un fichier JSON lu par Cobblemon Trainers
 ([guide du format](https://github.com/matheo-1712/cobblemon-trainers/blob/master/docs/DATAPACK.md)),
 dans `data/aether_solaris/cobblemontrainers/trainers/`. Les rivaux sont dans `rivals/`,
-un fichier par combat : `theo_1.json` est la première équipe de Théo.
+un fichier par combat : `theo_1.json` est la première équipe de Théo, `theo_2.json` la
+suivante, débloquée par une victoire sur la première (`requires.defeated`).
+
+Les combats de `theo_3.json` (niveau 30) à `theo_10.json` (niveau 100) sont prêts, sauf leur
+équipe. Pour en finir un : remplir `team`, puis retirer `"progress": { "listed": false }`, qui
+le masque dans le Battle Phone. Le wiki ne l'annonce qu'une fois l'équipe remplie. Chaque
+combat demande une victoire sur le précédent : les terminer dans l'ordre.
+
+Dans `theo_1.json`, Tortipouss est assis sur son épaule (`cosmetics.leftShoulder`, à partir
+de Cobblemon Trainers 2.6.1 ; une version plus ancienne ne l'affiche pas). La forme s'y
+écrit comme pour `/pokespawn` : `turtwig solstice=true`.
 
 Ses textes sont des clés, à traduire dans `assets/aether_solaris/lang/fr_fr.json` **et**
 `en_us.json` : le jeu choisit selon la langue du joueur. Minecraft ne lit pas `assets/`
@@ -49,7 +59,17 @@ Dans `assets/aether_solaris/` :
 Garder les noms des os et l'UV en mode « Box UV ». Après un changement, reconstruire le
 zip, le remettre dans `resourcepacks/`, puis F3+T.
 
-Les animations de départ viennent de l'exemple `custom_model` de Cobblemon Trainers (CC0).
+Théo est toujours de bonne humeur et plein d'énergie. Hors combat, il se balance (`idle`) et
+fait au hasard, toutes les 5 à 11 secondes, un geste de la ligne `quirks` du poser : `hop`,
+`wave`, `stretch` ou `jog`. En combat, il sautille (`idle_battle`), avec `pump` et `jab`.
+
+Pour animer sans casser le modèle :
+
+- tourner `body`, pas `torso`, sinon le buste se décale des jambes ; faire sauter `body` aussi ;
+- garder la main gauche sous l'épaule : Tortipouss y est assis ;
+- un geste de `quirks` s'ajoute à la pose de base : il commence et finit à zéro.
+
+Les premières animations venaient de l'exemple `custom_model` de Cobblemon Trainers (CC0).
 
 Pour essayer un dresseur en jeu :
 
@@ -57,6 +77,26 @@ Pour essayer un dresseur en jeu :
 /reload
 /cobblemontrainers spawn aether_solaris:rivals/theo_1
 ```
+
+## Wiki des personnages
+
+Une page par personnage, en français et en anglais, produite par `tools/wiki.py` :
+
+- l'histoire s'écrit dans `docs/personnages/<id>.md` et `docs/en/personnages/<id>.md` ; le
+  premier paragraphe sert de résumé sur l'accueil ;
+- le nom, la citation et les combats viennent de `<id>_1.json`, `<id>_2.json`… et des
+  fichiers de langue : rien à recopier ;
+- le portrait, facultatif, est `media/wiki/personnages/<id>.png`.
+
+Pour relire les pages avant de publier :
+
+```bash
+mkdir -p build/wiki && python tools/wiki.py build/wiki
+```
+
+À chaque modification sur `master`, GitHub Actions met le wiki à jour. Ne pas modifier ces
+pages sur le site : elles sont réécrites. La première fois, créer une page d'accueil dans
+l'onglet **Wiki** du dépôt : GitHub ne crée le wiki qu'à ce moment-là.
 
 ## Changer le biome
 
