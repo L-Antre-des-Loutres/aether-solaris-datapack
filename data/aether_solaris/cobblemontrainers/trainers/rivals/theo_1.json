@@ -1,0 +1,21 @@
+{
+  "name": "trainer.aether_solaris.theo_1.name",
+  "skin": {
+    "type": "model",
+    "value": "aether_solaris:theo"
+  },
+  "battle": {
+    "level": 10,
+    "difficulty": 2
+  },
+  "messages": {
+    "greeting": "trainer.aether_solaris.theo_1.greeting",
+    "start": "trainer.aether_solaris.theo_1.start",
+    "decline": "trainer.aether_solaris.theo_1.decline",
+    "win": "trainer.aether_solaris.theo_1.win",
+    "lose": "trainer.aether_solaris.theo_1.lose"
+  },
+  "team": [
+    "Turtwig (M)\nAspects: solstice\nAbility: Overgrow\nIVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe\nHardy Nature\n- Tackle\n- Withdraw\n- Absorb"
+  ]
+}

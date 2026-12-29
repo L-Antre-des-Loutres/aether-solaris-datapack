@@ -1,0 +1,13 @@
+{
+  "name": "aether_solaris:theo",
+  "order": 0,
+  "variations": [
+    {
+      "aspects": [],
+      "model": "aether_solaris:theo.geo",
+      "poser": "aether_solaris:theo",
+      "texture": "aether_solaris:textures/npcs/theo.png",
+      "layers": []
+    }
+  ]
+}

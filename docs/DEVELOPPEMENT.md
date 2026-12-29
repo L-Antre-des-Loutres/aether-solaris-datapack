@@ -21,6 +21,43 @@ python tools/sync_dev.py --watch
 Le datapack est recopié dans leur dossier `datapacks/` à chaque modification (sans
 `--watch` : une seule fois). Rouvrir le monde pour charger les changements.
 
+## Ajouter un dresseur
+
+Un dresseur est un fichier JSON lu par Cobblemon Trainers
+([guide du format](https://github.com/matheo-1712/cobblemon-trainers/blob/master/docs/DATAPACK.md)),
+dans `data/aether_solaris/cobblemontrainers/trainers/`. Les rivaux sont dans `rivals/`,
+un fichier par combat : `theo_1.json` est la première équipe de Théo.
+
+Ses textes sont des clés, à traduire dans `assets/aether_solaris/lang/fr_fr.json` **et**
+`en_us.json` : le jeu choisit selon la langue du joueur. Minecraft ne lit pas `assets/`
+dans `datapacks/` : pour voir les textes dans un monde de développement, mettre aussi le
+zip construit dans `resourcepacks/` et l'activer.
+
+### Modèle et animations de Théo
+
+Dans `assets/aether_solaris/` :
+
+- `bedrock/npcs/models/theo.bbmodel` : le projet Blockbench, avec texture et animations.
+  C'est lui qu'on modifie ; il n'est pas mis dans le zip ni le jar ;
+- `bedrock/npcs/models/theo.geo.json` et
+  `bedrock/npcs/animations/aether_solaris_theo.animation.json` : ses exports (modèle
+  Bedrock, animations), les seuls lus par le jeu. Les refaire après chaque changement ;
+- `textures/npcs/theo.png` : la texture ;
+- `bedrock/npcs/posers/theo.json` : quelle animation jouer et quand. Une nouvelle
+  animation n'est jouée que si elle y est ajoutée.
+
+Garder les noms des os et l'UV en mode « Box UV ». Après un changement, reconstruire le
+zip, le remettre dans `resourcepacks/`, puis F3+T.
+
+Les animations de départ viennent de l'exemple `custom_model` de Cobblemon Trainers (CC0).
+
+Pour essayer un dresseur en jeu :
+
+```
+/reload
+/cobblemontrainers spawn aether_solaris:rivals/theo_1
+```
+
 ## Changer le biome
 
 Liste des biomes : `data/aether_solaris/tags/worldgen/biome/has_structure/spawn_lot.json`.

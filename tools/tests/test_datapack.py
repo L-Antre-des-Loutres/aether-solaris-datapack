@@ -6,6 +6,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA = REPO_ROOT / "data"
+ASSETS = REPO_ROOT / "assets"
 
 
 def resource_path(rid: str, folder: str, ext: str) -> Path:
@@ -15,7 +16,7 @@ def resource_path(rid: str, folder: str, ext: str) -> Path:
 
 class DatapackTest(unittest.TestCase):
     def test_all_json_parse(self):
-        files = list(DATA.rglob("*.json"))
+        files = [*DATA.rglob("*.json"), *ASSETS.rglob("*.json")]
         self.assertTrue(files)
         for f in files:
             with self.subTest(f=str(f.relative_to(REPO_ROOT))):
@@ -31,6 +32,54 @@ class DatapackTest(unittest.TestCase):
                 self.assertTrue(c["displayName"].strip())
                 self.assertTrue(c["pokemon"])
         self.assertTrue(all("solstice=true" in p.split() for p in by_name["Solstice"]["pokemon"]))
+
+    def test_trainers(self):
+        root = DATA / "aether_solaris/cobblemontrainers/trainers"
+        trainers = {f.relative_to(root).with_suffix("").as_posix(): json.loads(f.read_text(encoding="utf-8"))
+                    for f in root.rglob("*.json") if f.name not in ("category.json", "pack.json")}
+        self.assertIn("rivals/theo_1", trainers)
+        for trainer_id, trainer in trainers.items():
+            with self.subTest(trainer=trainer_id):
+                self.assertTrue(trainer["name"].strip())
+                self.assertTrue(1 <= len(trainer["team"]) <= 6)
+        # la forme passe par « Aspects: » : un suffixe Showdown (Turtwig-Solstice) n'est pas lu
+        first = trainers["rivals/theo_1"]["team"][0].split("\n")
+        self.assertTrue(first[0].startswith("Turtwig"))
+        self.assertIn("Aspects: solstice", first)
+
+    def test_trainer_texts_are_translated(self):
+        root = DATA / "aether_solaris/cobblemontrainers/trainers"
+        used = set()
+        for f in root.rglob("*.json"):
+            content = json.loads(f.read_text(encoding="utf-8"))
+            used |= {content[key] for key in ("name",) if key in content}
+            used |= set(content.get("messages", {}).values())
+        self.assertTrue(used)
+        for lang in ("fr_fr", "en_us"):
+            texts = json.loads((ASSETS / f"aether_solaris/lang/{lang}.json").read_text(encoding="utf-8"))
+            with self.subTest(lang=lang):
+                self.assertEqual(set(texts), used)
+                self.assertTrue(all(text.strip() for text in texts.values()))
+
+    def test_trainer_model(self):
+        """Du skin du dresseur aux os animés : une référence cassée donne un modèle de secours en jeu."""
+        npcs = ASSETS / "aether_solaris/bedrock/npcs"
+        trainer = json.loads((DATA / "aether_solaris/cobblemontrainers/trainers/rivals/theo_1.json").read_text(encoding="utf-8"))
+        resolver = json.loads((npcs / "variations/theo/0_theo.json").read_text(encoding="utf-8"))
+        self.assertEqual(trainer["skin"], {"type": "model", "value": resolver["name"]})
+        variation = resolver["variations"][0]
+        self.assertTrue((ASSETS / variation["texture"].replace(":", "/")).is_file())
+        geometry = json.loads((npcs / f"models/{variation['model'].partition(':')[2]}.json").read_text(encoding="utf-8"))
+        bones = {bone["name"] for bone in geometry["minecraft:geometry"][0]["bones"]}
+        # os attendus par Cobblemon Trainers pour la tenue du dresseur
+        self.assertLessEqual({"head", "torso", "arm_right", "arm_left", "leg_right", "leg_left"}, bones)
+        poser = (npcs / f"posers/{variation['poser'].partition(':')[2]}.json").read_text(encoding="utf-8")
+        used = set(re.findall(r"q\.bedrock(?:_primary|_quirk)?\('(\w+)', '(\w+)'", poser))
+        self.assertTrue(used)
+        for group, name in sorted(used):
+            with self.subTest(animation=name):
+                animations = json.loads((npcs / f"animations/{group}.animation.json").read_text(encoding="utf-8"))["animations"]
+                self.assertLessEqual(set(animations[f"animation.{group}.{name}"]["bones"]), bones)
 
     def test_function_references_exist(self):
         refs = set()

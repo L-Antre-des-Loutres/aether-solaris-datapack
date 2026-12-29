@@ -24,7 +24,7 @@ To get all of the content:
 Install **only one** of the two files:
 
 - **With Fabric** (recommended): put `aether-solaris-<version>.jar` in `mods/`, alongside Cobblemon and Fabric API. The datapack is active in every world. In multiplayer, install it on the server and on every client.
-- **As a datapack**: add `aether-solaris-<version>.zip` on the world creation screen, or in `world/datapacks/` before a server's first start.
+- **As a datapack**: add `aether-solaris-<version>.zip` on the world creation screen, or in `world/datapacks/` before a server's first start. Each player also puts it in `resourcepacks/` and enables it, otherwise trainer texts show up as raw keys.
 
 When added to an existing world, the datapack only brings the starters. To find the city again: `/locate structure aether_solaris:spawn_lot`.
 
