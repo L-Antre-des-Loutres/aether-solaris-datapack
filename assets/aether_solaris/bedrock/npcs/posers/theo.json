@@ -20,8 +20,7 @@
     "battle-standing": {
       "condition": "q.in_battle() == true",
       "poseTypes": ["STAND", "WALK", "FLOAT", "SWIM"],
-      "animations": ["q.look('head')", "q.bedrock('aether_solaris_theo', 'idle_battle')"],
-      "quirks": ["q.bedrock_quirk('aether_solaris_theo', q.array('pump', 'jab'), 4, 9, 1)"]
+      "animations": ["q.look('head')", "q.bedrock('aether_solaris_theo', 'idle_battle')"]
     },
     "standing": {
       "condition": "q.in_battle() == false",

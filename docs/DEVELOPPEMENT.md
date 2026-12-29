@@ -30,8 +30,9 @@ un fichier par combat : `theo_1.json` est la première équipe de Théo, `theo_2
 suivante, débloquée par une victoire sur la première (`requires.defeated`).
 
 Les combats de `theo_3.json` (niveau 30) à `theo_10.json` (niveau 100) sont prêts, sauf leur
-équipe. Pour en finir un : remplir `team`, puis retirer `"progress": { "listed": false }`, qui
-le masque dans le Battle Phone. Le wiki ne l'annonce qu'une fois l'équipe remplie. Chaque
+équipe et leurs dialogues. Pour en finir un : remplir `team`, écrire ses répliques à la place
+des `TODO` dans les deux fichiers de langue, puis retirer `"progress": { "listed": false }`,
+qui le masque dans le Battle Phone. Le wiki ne l'annonce qu'une fois l'équipe remplie. Chaque
 combat demande une victoire sur le précédent : les terminer dans l'ordre.
 
 Dans `theo_1.json`, Tortipouss est assis sur son épaule (`cosmetics.leftShoulder`, à partir
@@ -42,6 +43,10 @@ Ses textes sont des clés, à traduire dans `assets/aether_solaris/lang/fr_fr.js
 `en_us.json` : le jeu choisit selon la langue du joueur. Minecraft ne lit pas `assets/`
 dans `datapacks/` : pour voir les textes dans un monde de développement, mettre aussi le
 zip construit dans `resourcepacks/` et l'activer.
+
+La musique de combat est `battle.music`, une clé de `assets/aether_solaris/sounds.json`. Le
+fichier est un `.ogg` stéréo dans `sounds/battle_music/`. Le mod le rejoue dès qu'il finit :
+le couper à la fin d'une boucle, pas sur un fondu.
 
 ### Modèle et animations de Théo
 
@@ -61,13 +66,16 @@ zip, le remettre dans `resourcepacks/`, puis F3+T.
 
 Théo est toujours de bonne humeur et plein d'énergie. Hors combat, il se balance (`idle`) et
 fait au hasard, toutes les 5 à 11 secondes, un geste de la ligne `quirks` du poser : `hop`,
-`wave`, `stretch` ou `jog`. En combat, il sautille (`idle_battle`), avec `pump` et `jab`.
+`wave`, `stretch` ou `jog`. En combat, il ne danse pas : pose de garde calme (`idle_battle`),
+aucun geste au hasard, pieds au sol dans `send_out`, `recall` et `command`. Il ne saute qu'à
+la fin (`win`, `lose`). `pump` et `jab` sont dans le projet, mais aucune pose ne les joue.
 
 Pour animer sans casser le modèle :
 
 - tourner `body`, pas `torso`, sinon le buste se décale des jambes ; faire sauter `body` aussi ;
 - garder la main gauche sous l'épaule : Tortipouss y est assis ;
-- un geste de `quirks` s'ajoute à la pose de base : il commence et finit à zéro.
+- un geste de `quirks` s'ajoute à la pose de base : il commence et finit à zéro ;
+- dans `send_out`, garder le lâcher à 1,6 seconde : le jeu fait partir la Ball à ce moment-là.
 
 Les premières animations venaient de l'exemple `custom_model` de Cobblemon Trainers (CC0).
 

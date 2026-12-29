@@ -67,6 +67,27 @@ class DatapackTest(unittest.TestCase):
             with self.subTest(lang=lang):
                 self.assertEqual(set(texts), used)
                 self.assertTrue(all(text.strip() for text in texts.values()))
+                # un combat jouable ne doit plus avoir de dialogue à faire
+                for f in root.rglob("theo_*.json"):
+                    trainer = json.loads(f.read_text(encoding="utf-8"))
+                    if trainer["team"]:
+                        todo = [key for key in trainer["messages"].values() if texts[key].startswith("TODO")]
+                        self.assertEqual(todo, [], f.stem)
+
+    def test_battle_music_exists(self):
+        """Une clé ou un fichier absent, et le combat est muet."""
+        sounds = json.loads((ASSETS / "aether_solaris/sounds.json").read_text(encoding="utf-8"))
+        used = set()
+        for f in (DATA / "aether_solaris/cobblemontrainers/trainers").rglob("*.json"):
+            music = json.loads(f.read_text(encoding="utf-8")).get("battle", {}).get("music")
+            used |= {music} if music else set()
+        self.assertEqual(used, {f"aether_solaris:{key}" for key in sounds})
+        for key, sound in sounds.items():
+            for entry in sound["sounds"]:
+                with self.subTest(sound=key):
+                    self.assertTrue(entry["stream"], "sans stream, tout le morceau est chargé en mémoire")
+                    namespace, _, path = entry["name"].partition(":")
+                    self.assertEqual((ASSETS / namespace / f"sounds/{path}.ogg").read_bytes()[:4], b"OggS")
 
     def test_trainer_model(self):
         """Du skin du dresseur aux os animés : une référence cassée donne un modèle de secours en jeu."""
