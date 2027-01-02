@@ -1,0 +1,40 @@
+# Met à jour le wiki GitHub (histoires des personnages) à partir du dépôt : voir tools/wiki.py.
+# Le wiki doit déjà avoir une page, créée à la main dans l'onglet Wiki.
+
+name: wiki
+on:
+  push:
+    branches: [master]
+    paths:
+      - "docs/**"
+      - "media/wiki/**"
+      - "data/aether_solaris/cobblemontrainers/**"
+      - "assets/aether_solaris/lang/**"
+      - "tools/wiki.py"
+      - ".github/workflows/wiki.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: wiki
+
+jobs:
+  wiki:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki
+      - run: python3 tools/wiki.py wiki
+      - name: Publier
+        working-directory: wiki
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Mise à jour depuis ${GITHUB_SHA::7}"
+          git push

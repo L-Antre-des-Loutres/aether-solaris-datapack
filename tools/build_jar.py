@@ -1,6 +1,7 @@
 """Assemble le datapack en deux fichiers au contenu identique :
 
-- <id>-<version>.zip : datapack à poser dans le dossier datapacks/ d'un monde ;
+- <id>-<version>.zip : datapack à poser dans le dossier datapacks/ d'un monde, et dans
+  resourcepacks/ pour les textes (assets/) ;
 - <id>-<version>.jar : mod Fabric sans code, à poser dans mods/.
 
 Usage : python tools/build_jar.py [--version 1.2.3] [--root dossier] [--out dossier]
@@ -15,6 +16,8 @@ import zipfile
 from pathlib import Path
 
 PACK_FILES = ("pack.mcmeta", "LICENSE")
+PACK_FOLDERS = ("assets", "data")
+SOURCE_SUFFIXES = (".bbmodel",)  # projets Blockbench : le jeu ne lit que leur export
 VERSION_PATTERN = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?")
 
 
@@ -28,8 +31,9 @@ def read_mod(repo_root: Path, version: str | None) -> dict:
 
 
 def pack_files(repo_root: Path) -> list[Path]:
-    data = sorted(path for path in (repo_root / "data").rglob("*") if path.is_file())
-    return [repo_root / name for name in PACK_FILES] + data
+    content = sorted(path for folder in PACK_FOLDERS for path in (repo_root / folder).rglob("*")
+                     if path.is_file() and path.suffix not in SOURCE_SUFFIXES)
+    return [repo_root / name for name in PACK_FILES] + content
 
 
 def write_pack(zf: zipfile.ZipFile, repo_root: Path) -> None:

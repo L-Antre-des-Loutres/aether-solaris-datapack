@@ -21,6 +21,91 @@ python tools/sync_dev.py --watch
 Le datapack est recopié dans leur dossier `datapacks/` à chaque modification (sans
 `--watch` : une seule fois). Rouvrir le monde pour charger les changements.
 
+## Ajouter un dresseur
+
+Un dresseur est un fichier JSON lu par Cobblemon Trainers
+([guide du format](https://github.com/matheo-1712/cobblemon-trainers/blob/master/docs/DATAPACK.md)),
+dans `data/aether_solaris/cobblemontrainers/trainers/`. Les rivaux sont dans `rivals/`,
+un fichier par combat : `theo_1.json` est la première équipe de Théo, `theo_2.json` la
+suivante, débloquée par une victoire sur la première (`requires.defeated`).
+
+Les combats de `theo_3.json` (niveau 30) à `theo_10.json` (niveau 100) sont prêts, sauf leur
+équipe et leurs dialogues. Pour en finir un : remplir `team`, écrire ses répliques à la place
+des `TODO` dans les deux fichiers de langue, puis retirer `"progress": { "listed": false }`,
+qui le masque dans le Battle Phone. Le wiki ne l'annonce qu'une fois l'équipe remplie. Chaque
+combat demande une victoire sur le précédent : les terminer dans l'ordre.
+
+Dans `theo_1.json`, Tortipouss est assis sur son épaule (`cosmetics.leftShoulder`, à partir
+de Cobblemon Trainers 2.6.1 ; une version plus ancienne ne l'affiche pas). La forme s'y
+écrit comme pour `/pokespawn` : `turtwig solstice=true`.
+
+Ses textes sont des clés, à traduire dans `assets/aether_solaris/lang/fr_fr.json` **et**
+`en_us.json` : le jeu choisit selon la langue du joueur. Minecraft ne lit pas `assets/`
+dans `datapacks/` : pour voir les textes dans un monde de développement, mettre aussi le
+zip construit dans `resourcepacks/` et l'activer.
+
+La musique de combat est `battle.music`, une clé de `assets/aether_solaris/sounds.json`. Le
+fichier est un `.ogg` stéréo dans `sounds/battle_music/`. Le mod le rejoue dès qu'il finit :
+le couper à la fin d'une boucle, pas sur un fondu.
+
+### Modèle et animations de Théo
+
+Dans `assets/aether_solaris/` :
+
+- `bedrock/npcs/models/theo.bbmodel` : le projet Blockbench, avec texture et animations.
+  C'est lui qu'on modifie ; il n'est pas mis dans le zip ni le jar ;
+- `bedrock/npcs/models/theo.geo.json` et
+  `bedrock/npcs/animations/aether_solaris_theo.animation.json` : ses exports (modèle
+  Bedrock, animations), les seuls lus par le jeu. Les refaire après chaque changement ;
+- `textures/npcs/theo.png` : la texture ;
+- `bedrock/npcs/posers/theo.json` : quelle animation jouer et quand. Une nouvelle
+  animation n'est jouée que si elle y est ajoutée.
+
+Garder les noms des os et l'UV en mode « Box UV ». Après un changement, reconstruire le
+zip, le remettre dans `resourcepacks/`, puis F3+T.
+
+Théo est toujours de bonne humeur et plein d'énergie. Hors combat, il se balance (`idle`) et
+fait au hasard, toutes les 5 à 11 secondes, un geste de la ligne `quirks` du poser : `hop`,
+`wave`, `stretch` ou `jog`. En combat, il ne danse pas : pose de garde calme (`idle_battle`),
+aucun geste au hasard, pieds au sol dans `send_out`, `recall` et `command`. Il ne saute qu'à
+la fin (`win`, `lose`). `pump` et `jab` sont dans le projet, mais aucune pose ne les joue.
+
+Pour animer sans casser le modèle :
+
+- tourner `body`, pas `torso`, sinon le buste se décale des jambes ; faire sauter `body` aussi ;
+- garder la main gauche sous l'épaule : Tortipouss y est assis ;
+- un geste de `quirks` s'ajoute à la pose de base : il commence et finit à zéro ;
+- dans `send_out`, garder le lâcher à 1,6 seconde : le jeu fait partir la Ball à ce moment-là.
+
+Les premières animations venaient de l'exemple `custom_model` de Cobblemon Trainers (CC0).
+
+Pour essayer un dresseur en jeu :
+
+```
+/reload
+/cobblemontrainers spawn aether_solaris:rivals/theo_1
+```
+
+## Wiki des personnages
+
+Une page par personnage, en français et en anglais, produite par `tools/wiki.py` :
+
+- l'histoire s'écrit dans `docs/personnages/<id>.md` et `docs/en/personnages/<id>.md` ; le
+  premier paragraphe sert de résumé sur l'accueil ;
+- le nom, la citation et les combats viennent de `<id>_1.json`, `<id>_2.json`… et des
+  fichiers de langue : rien à recopier ;
+- le portrait, facultatif, est `media/wiki/personnages/<id>.png`.
+
+Pour relire les pages avant de publier :
+
+```bash
+mkdir -p build/wiki && python tools/wiki.py build/wiki
+```
+
+À chaque modification sur `master`, GitHub Actions met le wiki à jour. Ne pas modifier ces
+pages sur le site : elles sont réécrites. La première fois, créer une page d'accueil dans
+l'onglet **Wiki** du dépôt : GitHub ne crée le wiki qu'à ce moment-là.
+
 ## Changer le biome
 
 Liste des biomes : `data/aether_solaris/tags/worldgen/biome/has_structure/spawn_lot.json`.

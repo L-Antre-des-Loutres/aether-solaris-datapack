@@ -6,6 +6,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA = REPO_ROOT / "data"
+ASSETS = REPO_ROOT / "assets"
 
 
 def resource_path(rid: str, folder: str, ext: str) -> Path:
@@ -15,7 +16,7 @@ def resource_path(rid: str, folder: str, ext: str) -> Path:
 
 class DatapackTest(unittest.TestCase):
     def test_all_json_parse(self):
-        files = list(DATA.rglob("*.json"))
+        files = [*DATA.rglob("*.json"), *ASSETS.rglob("*.json")]
         self.assertTrue(files)
         for f in files:
             with self.subTest(f=str(f.relative_to(REPO_ROOT))):
@@ -31,6 +32,93 @@ class DatapackTest(unittest.TestCase):
                 self.assertTrue(c["displayName"].strip())
                 self.assertTrue(c["pokemon"])
         self.assertTrue(all("solstice=true" in p.split() for p in by_name["Solstice"]["pokemon"]))
+
+    def test_trainers(self):
+        root = DATA / "aether_solaris/cobblemontrainers/trainers"
+        trainers = {f.relative_to(root).with_suffix("").as_posix(): json.loads(f.read_text(encoding="utf-8"))
+                    for f in root.rglob("*.json") if f.name not in ("category.json", "pack.json")}
+        self.assertIn("rivals/theo_1", trainers)
+        for trainer_id, trainer in trainers.items():
+            with self.subTest(trainer=trainer_id):
+                self.assertTrue(trainer["name"].strip())
+                self.assertLessEqual(len(trainer["team"]), 6)
+                # équipe à faire : le combat reste masqué du Battle Phone, puis « listed » est à retirer
+                self.assertEqual(trainer.get("progress", {}).get("listed", True), bool(trainer["team"]))
+                # un ID inconnu verrouille le dresseur pour toujours
+                self.assertLessEqual(set(trainer.get("requires", {}).get("defeated", [])), set(trainers))
+        # la forme passe par « Aspects: » : un suffixe Showdown (Turtwig-Solstice) n'est pas lu
+        first = trainers["rivals/theo_1"]["team"][0].split("\n")
+        self.assertTrue(first[0].startswith("Turtwig"))
+        self.assertIn("Aspects: solstice", first)
+        # sur l'épaule, la forme s'écrit comme pour /pokespawn, pas avec « Aspects: »
+        self.assertEqual(trainers["rivals/theo_1"]["cosmetics"]["leftShoulder"], "turtwig solstice=true")
+
+    def test_trainer_texts_are_translated(self):
+        root = DATA / "aether_solaris/cobblemontrainers/trainers"
+        used = set()
+        for f in root.rglob("*.json"):
+            content = json.loads(f.read_text(encoding="utf-8"))
+            used |= {content[key] for key in ("name",) if key in content}
+            used |= set(content.get("messages", {}).values())
+            used |= {content["requires"]["message"]} if "message" in content.get("requires", {}) else set()
+        self.assertTrue(used)
+        for lang in ("fr_fr", "en_us"):
+            texts = json.loads((ASSETS / f"aether_solaris/lang/{lang}.json").read_text(encoding="utf-8"))
+            with self.subTest(lang=lang):
+                self.assertEqual(set(texts), used)
+                self.assertTrue(all(text.strip() for text in texts.values()))
+                # un combat jouable ne doit plus avoir de dialogue à faire
+                for f in root.rglob("theo_*.json"):
+                    trainer = json.loads(f.read_text(encoding="utf-8"))
+                    if trainer["team"]:
+                        todo = [key for key in trainer["messages"].values() if texts[key].startswith("TODO")]
+                        self.assertEqual(todo, [], f.stem)
+
+    def test_battle_music_exists(self):
+        """Une clé ou un fichier absent, et le combat est muet."""
+        sounds = json.loads((ASSETS / "aether_solaris/sounds.json").read_text(encoding="utf-8"))
+        used = set()
+        for f in (DATA / "aether_solaris/cobblemontrainers/trainers").rglob("*.json"):
+            music = json.loads(f.read_text(encoding="utf-8")).get("battle", {}).get("music")
+            used |= {music} if music else set()
+        self.assertEqual(used, {f"aether_solaris:{key}" for key in sounds})
+        for key, sound in sounds.items():
+            for entry in sound["sounds"]:
+                with self.subTest(sound=key):
+                    self.assertTrue(entry["stream"], "sans stream, tout le morceau est chargé en mémoire")
+                    namespace, _, path = entry["name"].partition(":")
+                    self.assertEqual((ASSETS / namespace / f"sounds/{path}.ogg").read_bytes()[:4], b"OggS")
+
+    def test_trainer_model(self):
+        """Du skin du dresseur aux os animés : une référence cassée donne un modèle de secours en jeu."""
+        npcs = ASSETS / "aether_solaris/bedrock/npcs"
+        resolver = json.loads((npcs / "variations/theo/0_theo.json").read_text(encoding="utf-8"))
+        for f in (DATA / "aether_solaris/cobblemontrainers/trainers/rivals").glob("theo_*.json"):
+            with self.subTest(trainer=f.stem):
+                skin = json.loads(f.read_text(encoding="utf-8"))["skin"]
+                self.assertEqual(skin, {"type": "model", "value": resolver["name"]})
+        variation = resolver["variations"][0]
+        self.assertTrue((ASSETS / variation["texture"].replace(":", "/")).is_file())
+        geometry = json.loads((npcs / f"models/{variation['model'].partition(':')[2]}.json").read_text(encoding="utf-8"))
+        bones = {bone["name"] for bone in geometry["minecraft:geometry"][0]["bones"]}
+        # os attendus par Cobblemon Trainers pour la tenue du dresseur
+        self.assertLessEqual({"head", "torso", "arm_right", "arm_left", "leg_right", "leg_left"}, bones)
+        poser = (npcs / f"posers/{variation['poser'].partition(':')[2]}.json").read_text(encoding="utf-8")
+        used = set(re.findall(r"q\.bedrock(?:_primary|_quirk)?\('(\w+)', '(\w+)'", poser))
+        quirks = {(group, name) for group, names in re.findall(r"q\.bedrock_quirk\('(\w+)', q\.array\(([^)]*)\)", poser)
+                  for name in re.findall(r"'(\w+)'", names)}
+        self.assertTrue(used and quirks)
+        used |= quirks
+        for group, name in sorted(used):
+            with self.subTest(animation=name):
+                animations = json.loads((npcs / f"animations/{group}.animation.json").read_text(encoding="utf-8"))["animations"]
+                animation = animations[f"animation.{group}.{name}"]
+                self.assertLessEqual(set(animation["bones"]), bones)
+                if (group, name) in quirks:  # ajouté à la pose : sans départ et retour à zéro, il y a un à-coup
+                    for channel in (c for bone in animation["bones"].values() for c in bone.values()):
+                        for key in (min(channel, key=float), max(channel, key=float)):
+                            value = channel[key]
+                            self.assertEqual(value["post"] if isinstance(value, dict) else value, [0, 0, 0])
 
     def test_function_references_exist(self):
         refs = set()

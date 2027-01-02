@@ -33,8 +33,10 @@ class BuildTest(unittest.TestCase):
         self.assertIn("fabric.mod.json", names)
         self.assertIn("pack.mcmeta", names)
         self.assertIn("data/cobblemon/starters/rlm.json", names)
+        self.assertIn("assets/aether_solaris/lang/fr_fr.json", names)
         self.assertFalse([n for n in names if n.startswith(("tools/", "docs/", ".git", ".idea", "build/"))])
         self.assertFalse([n for n in names if "\\" in n])
+        self.assertFalse([n for n in names if n.endswith(".bbmodel")])
 
     def test_zip_is_the_jar_without_the_mod_manifest(self):
         pack = build_zip(REPO_ROOT, self.tmp)

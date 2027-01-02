@@ -24,11 +24,13 @@ Pour profiter de tout le contenu :
 Installe **un seul** des deux fichiers de la [dernière version](https://github.com/L-Antre-des-Loutres/aether-solaris-datapack/releases) :
 
 - **Avec Fabric** (conseillé) : place `aether-solaris-<version>.jar` dans `mods/`, avec Cobblemon et Fabric API. Le datapack est actif dans tous les mondes. En multijoueur, installe-le sur le serveur et sur chaque client.
-- **En datapack** : ajoute `aether-solaris-<version>.zip` sur l'écran de création du monde, ou dans `world/datapacks/` avant le premier démarrage d'un serveur.
+- **En datapack** : ajoute `aether-solaris-<version>.zip` sur l'écran de création du monde, ou dans `world/datapacks/` avant le premier démarrage d'un serveur. Chaque joueur le place aussi dans `resourcepacks/` et l'active, sinon les textes des dresseurs s'affichent sous forme de clés.
 
 Ajouté à un monde existant, le datapack n'apporte que les starters. Pour retrouver la ville : `/locate structure aether_solaris:spawn_lot`.
 
 ## Documentation
+
+Les histoires des personnages sont sur le [wiki](https://github.com/L-Antre-des-Loutres/aether-solaris-datapack/wiki).
 
 La construction, les réglages du spawn, les tests et la publication sont décrits dans le [guide de développement](docs/DEVELOPPEMENT.md).
 

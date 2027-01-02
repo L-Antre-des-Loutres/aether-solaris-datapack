@@ -1,0 +1,10 @@
+{
+  "battle_music.lusamine": {
+    "sounds": [
+      {
+        "name": "aether_solaris:battle_music/lusamine",
+        "stream": true
+      }
+    ]
+  }
+}
